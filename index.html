@@ -1,0 +1,1456 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>請到我的家鄉來：探索魅力三重（四年級作文互動引導）</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 Google Fonts 繁體中文圓體與黑體，提升四年級學生閱讀友善度 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background-color: #f8fafc;
+    }
+    /* 自訂捲軸樣式，讓長內容更清爽 */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    /* 積木按鈕點擊彈跳感 */
+    .word-chip {
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+    }
+    .word-chip:active {
+      transform: scale(0.95);
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- 頂部標題與導覽列 -->
+  <header class="bg-gradient-to-r from-sky-600 via-blue-600 to-indigo-600 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 sm:py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="bg-white/20 p-2.5 rounded-2xl text-2xl sm:text-3xl shadow-inner">
+          🌉
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="bg-amber-400 text-amber-950 text-xs font-black px-2.5 py-0.5 rounded-full">四年級作文小幫手</span>
+            <span id="save-status" class="text-xs text-sky-100 flex items-center gap-1">
+              <span class="w-2 h-2 rounded-full bg-emerald-300 inline-block"></span> 已自動儲存進度
+            </span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-black tracking-wide mt-0.5">
+            請到我的家鄉來：探索魅力三重
+          </h1>
+        </div>
+      </div>
+
+      <!-- 快捷操作鈕 -->
+      <div class="flex items-center gap-2 self-end md:self-auto">
+        <button
+          onclick="switchTab('preview')"
+          class="bg-amber-400 hover:bg-amber-300 text-amber-950 font-black text-xs sm:text-sm px-3.5 py-2 rounded-xl shadow-sm transition-colors flex items-center gap-1.5"
+        >
+          <span>📄</span> 完稿總覽與匯出
+        </button>
+        <button
+          onclick="confirmResetAll()"
+          class="bg-white/15 hover:bg-rose-500 text-white font-bold text-xs px-3 py-2 rounded-xl border border-white/25 transition-colors"
+          title="清除全部內容並恢復預設開頭句"
+        >
+          🗑️ 全部重寫
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 四段散列式結構導覽分頁列 -->
+  <nav class="bg-slate-100 border-b border-slate-200 shadow-2xs">
+    <div class="max-w-7xl mx-auto px-4 py-3">
+      <div id="tab-buttons" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+        <!-- 由 JavaScript 動態渲染 4 個段落分頁 + 1 個完稿分頁 -->
+      </div>
+    </div>
+  </nav>
+
+  <!-- 主工作區容器 -->
+  <main id="main-workspace" class="max-w-7xl w-full mx-auto px-4 py-5 flex-1">
+    <!-- 由 JavaScript 動態渲染目前選中的段落引導與寫作框 -->
+  </main>
+
+  <!-- 提示訊息 Toast 浮動視窗（取代 alert） -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- 自訂清除確認 Modal 視窗（取代 confirm） -->
+  <div id="confirm-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-2 border-slate-200 space-y-4">
+      <div class="flex items-center gap-3 text-rose-600">
+        <span class="text-3xl">⚠️</span>
+        <h3 class="text-xl font-black">確定要清除全部重寫嗎？</h3>
+      </div>
+      <p class="text-slate-600 text-sm leading-relaxed">
+        按下確定後，四個段落裡自己接寫的文字都會被清空，並恢復成原本的開頭散列核心句喔！
+      </p>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button
+          onclick="closeModal()"
+          class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm"
+        >
+          先不要，繼續寫
+        </button>
+        <button
+          id="modal-confirm-btn"
+          class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-black text-sm shadow-sm"
+        >
+          確定清除重寫
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. 教學鷹架資料庫 (完整對應四段散列式結構與自動檢核規則)
+    // ==========================================
+    const WRITING_DATA = [
+      {
+        id: 'p1',
+        tabTitle: '第一段：美景',
+        badge: '第 1 段',
+        title: '家鄉的美景',
+        themeColor: 'emerald',
+        coreSentence: '請到我的家鄉來，我的家鄉是風景優美的三重。',
+        targetChars: 120,
+        placeholder: '請接在開頭核心句後面，參考左側三個提問的句型與積木詞庫，把你看到的風景、聽到的聲音和快樂心情接寫下去吧！',
+        questions: [
+          {
+            qTitle: '提問一：你最想介紹三重的哪個代表景點？第一眼看起來如何？',
+            options: [
+              {
+                label: '選項 A（散步看風景）',
+                situation: '適合寫走進大都會公園、水漾公園或河濱步道，眼前看到大片綠草地與花海時使用。',
+                starter: '走進……，放眼望去……',
+                categories: [
+                  { name: '📍 地點名詞', words: ['新北大都會公園', '幸福水漾公園', '河濱步道', '青翠的大草地'] },
+                  { name: '👀 看到什麼', words: ['一片綠油油的草坪', '盛開的彩色花海', '寬敞的遊戲區', '彎彎的小河'] },
+                  { name: '✨ 好用詞語', words: ['一望無際', '綠意盎然', '景色迷人', '風光明媚'] }
+                ]
+              },
+              {
+                label: '選項 B（抬頭遠遠望）',
+                situation: '適合寫從遠處抬頭望向高大的新北大橋或三重橋，描寫橋梁雄偉外觀與鋼索造型時使用。',
+                starter: '遠遠望向……，映入眼簾的是……',
+                categories: [
+                  { name: '🌉 景觀名詞', words: ['高大的新北大橋', '白色的斜張橋', '藍藍的天空', '長長的三重橋'] },
+                  { name: '👀 外觀樣子', words: ['高聳的大柱子', '張開的白色鋼索', '像一隻展翅的大鳥'] },
+                  { name: '✨ 好用詞語', words: ['雄偉壯觀', '非常巨大', '高高站立', '美麗特別'] }
+                ]
+              },
+              {
+                label: '選項 C（黃昏或早晨）',
+                situation: '適合寫清晨看日出或傍晚看夕陽晚霞，描寫陽光灑在淡水河面閃閃發亮的光影變化時使用。',
+                starter: '每當清晨／黃昏時分，來到……，只見……',
+                categories: [
+                  { name: '🌅 時間景色', words: ['溫暖的朝陽', '金黃色的夕陽', '橘紅色的晚霞', '微風吹拂的河堤'] },
+                  { name: '👀 光影變化', words: ['金色陽光照在水面上', '天空像一幅美麗的圖畫', '整條河金光閃閃'] },
+                  { name: '✨ 好用詞語', words: ['波光粼粼', '美麗如畫', '金光閃閃', '安靜溫暖'] }
+                ]
+              }
+            ]
+          },
+          {
+            qTitle: '提問二：仔細觀察，這裡有什麼特別的聲音、顏色或好玩的動態？',
+            options: [
+              {
+                label: '選項 A（耳朵聽與眼睛看）',
+                situation: '適合同時寫出聽覺（鳥叫、笑聲、水聲）與視覺動態（蝴蝶飛舞、水鳥飛過）的熱鬧畫面。',
+                starter: '耳邊傳來……，眼前看見……',
+                categories: [
+                  { name: '👂 聲音描寫', words: ['小鳥清脆的叫聲', '小朋友開心的笑聲', '嘩啦嘩啦的水聲', '呼呼的風聲'] },
+                  { name: '🦋 動態畫面', words: ['花叢裡飛舞的蝴蝶', '水鳥在河面飛過', '小狗在草地上打滾'] },
+                  { name: '✨ 好用詞語', words: ['歡樂活潑', '五顏六色', '熱鬧有趣', '生氣勃勃'] }
+                ]
+              },
+              {
+                label: '選項 B（微風輕輕吹）',
+                situation: '適合描寫微風吹過河面泛起波紋、樹葉沙沙作響與青草香氣的涼爽舒服氣氛。',
+                starter: '微風輕輕吹過，水面上……，樹梢間……',
+                categories: [
+                  { name: '🌊 水面變化', words: ['泛起一圈圈小波紋', '倒映著藍天白雲', '水草跟著輕輕搖動'] },
+                  { name: '🌳 樹木動態', words: ['樹葉沙沙作響', '綠樹成蔭', '落下搖曳的影子', '飄來青草香'] },
+                  { name: '✨ 好用詞語', words: ['涼爽舒適', '輕柔飄動', '綠樹成蔭', '乾淨清新'] }
+                ]
+              },
+              {
+                label: '選項 C（熱鬧的人們）',
+                situation: '適合用來對比「橋上車水馬龍」與「橋下公園大家騎車、放風箏、野餐」的悠閒畫面。',
+                starter: '橋上車水馬龍，橋下卻是……',
+                categories: [
+                  { name: '🚴 大家在做什麼', words: ['快樂騎腳踏車的小朋友', '正在放風箏的孩子', '散步聊天的阿公阿嬤'] },
+                  { name: '🏃 動作描寫', words: ['追逐跑跳', '自在騎車', '野餐吃點心', '躺在草地上看雲'] },
+                  { name: '✨ 好用詞語', words: ['車水馬龍', '悠閒自在', '開開心心', '充滿歡笑'] }
+                ]
+              }
+            ]
+          },
+          {
+            qTitle: '提問三：站在這裡散步或活動時，帶給你怎樣的心情？',
+            options: [
+              {
+                label: '選項 A（心情好輕鬆）',
+                situation: '適合寫在公園或步道散步後，覺得全身放鬆、煩惱都不見、心曠神怡的心情。',
+                starter: '漫步在其中，讓我感覺……',
+                categories: [
+                  { name: '💖 心情描寫', words: ['全身好放鬆', '心情變得特別開朗', '所有煩惱都飛走了', '精神百倍'] },
+                  { name: '✨ 好用詞語', words: ['心曠神怡', '自由自在', '舒舒服服', '無憂無慮'] }
+                ]
+              },
+              {
+                label: '選項 B（吹吹風消疲勞）',
+                situation: '適合寫吹著河岸涼風時，疲勞一掃而空、心裡充滿平靜與活力的感受。',
+                starter: '吹著涼涼的風，心裡充滿了……',
+                categories: [
+                  { name: '💖 感受詞彙', words: ['無比的平靜', '滿滿的活力', '單純的快樂', '幸福的感覺'] },
+                  { name: '✨ 好用詞語', words: ['一掃而空', '快樂無比', '精神抖擻', '心情舒暢'] }
+                ]
+              },
+              {
+                label: '選項 C（捨不得回家）',
+                situation: '適合寫風景太美讓人陶醉、忍不住一直拍照、流連忘返捨不得離開的感受。',
+                starter: '看著眼前美麗的景色，真讓人……',
+                categories: [
+                  { name: '💖 陶醉描寫', words: ['捨不得離開', '想要多待一會兒', '忍不住一直拍照', '深深喜歡這裡'] },
+                  { name: '✨ 好用詞語', words: ['流連忘返', '賞心悅目', '依依不捨', '讚嘆不已'] }
+                ]
+              }
+            ]
+          }
+        ],
+        checklist: [
+          {
+            id: 'p1_c1',
+            text: '包含本段散列核心句「請到我的家鄉來，我的家鄉是風景優美的三重。」',
+            checkFn: (t) => t.includes('請到我的家鄉來') && t.includes('三重')
+          },
+          {
+            id: 'p1_c2',
+            text: '介紹至少一個三重代表景點（如：新北大橋、大都會公園、水漾公園、河濱、三重橋）。',
+            checkFn: (t) => ['新北大橋', '大都會公園', '水漾公園', '河濱', '三重橋', '淡水河', '草地', '步道'].some(k => t.includes(k))
+          },
+          {
+            id: 'p1_c3',
+            text: '描寫出感官畫面或動態（如：顏色、光影、聲音、微風、飛舞、波光粼粼、綠樹成蔭等）。',
+            checkFn: (t) => ['綠', '藍', '金', '白', '彩色', '五顏六色', '叫聲', '笑聲', '水聲', '風聲', '沙沙', '微風', '吹', '波光', '飛', '騎', '跑', '散步', '車水馬龍', '一望無際', '綠意盎然', '綠樹成蔭', '雄偉'].some(k => t.includes(k))
+          },
+          {
+            id: 'p1_c4',
+            text: '寫出欣賞美景時的心情感受（如：放鬆、開心、快樂、心曠神怡、流連忘返等）。',
+            checkFn: (t) => ['放鬆', '開朗', '快樂', '開心', '幸福', '平靜', '活力', '心曠神怡', '自由自在', '無憂無慮', '流連忘返', '賞心悅目', '喜歡', '捨不得', '舒暢', '舒服'].some(k => t.includes(k))
+          }
+        ]
+      },
+      {
+        id: 'p2',
+        tabTitle: '第二段：美食',
+        badge: '第 2 段',
+        title: '家鄉的美食',
+        themeColor: 'orange',
+        coreSentence: '請到我的家鄉來，我的家鄉是美食豐富的三重。',
+        targetChars: 120,
+        placeholder: '請接在開頭核心句後面，描寫走進三和夜市看到的熱鬧景象、好吃小吃的味道與口感，最後寫出滿足的心情！',
+        questions: [
+          {
+            qTitle: '提問一：走進熱鬧的三和夜市，第一眼看到怎樣的熱鬧景象？',
+            options: [
+              {
+                label: '選項 A（燈火閃亮亮）',
+                situation: '適合寫剛走進三和夜市時，看到招牌燈火通明、攤位一攤接一攤、走道擠滿人的視覺畫面。',
+                starter: '一走進夜市，只見燈火通明，四處……',
+                categories: [
+                  { name: '🏮 現場景象', words: ['各家招牌亮著五顏六色的光', '一攤接著一攤的美食', '走道擠滿了人'] },
+                  { name: '👨‍👩‍👧‍👦 人群動態', words: ['全家一起逛街', '牽著手的好朋友', '邊走邊挑美食的客人'] },
+                  { name: '✨ 好用詞語', words: ['人山人海', '燈火通明', '熱鬧非凡', '擠得水洩不通'] }
+                ]
+              },
+              {
+                label: '選項 B（熱鬧叫賣聲）',
+                situation: '適合從「聲音」切入，描寫老闆熱情的叫賣聲、油鍋滋滋作響與熱騰騰白煙的熱鬧氛圍。',
+                starter: '遠遠就聽到攤販大聲的叫賣聲，街道上……',
+                categories: [
+                  { name: '🔊 聲音描寫', words: ['油鍋滋滋作響的炸物聲', '大鐵鏟炒菜的鏗鏘聲', '老闆熱情的招呼聲'] },
+                  { name: '♨️ 現場氛圍', words: ['飄著熱騰騰的白煙', '充滿客人的笑聲', '飄來陣陣香味'] },
+                  { name: '✨ 好用詞語', words: ['此起彼落', '人聲鼎沸', '活力充沛', '熱騰騰'] }
+                ]
+              },
+              {
+                label: '選項 C（跟著大家逛）',
+                situation: '適合寫自己跟著人潮邊走邊看、順著香味排隊找美食的逛夜市體驗。',
+                starter: '跟著擁擠的人群往前走，迎面而來的是……',
+                categories: [
+                  { name: '🚶 逛街動作', words: ['順著香味找好吃的', '好奇地東張西望', '排隊等候美食'] },
+                  { name: '🍢 眼前景象', words: ['讓人流口水的美食招牌', '琳瑯滿目的點心攤', '香味濃郁的小吃'] },
+                  { name: '✨ 好用詞語', words: ['絡繹不絕', '目不暇給', '香氣撲鼻', '滿滿人潮'] }
+                ]
+              }
+            ]
+          },
+          {
+            qTitle: '提問二：這裡有哪些讓人流口水的美食小吃？聞起來和吃起來滋味如何？',
+            options: [
+              {
+                label: '選項 A（香噴噴炸物）',
+                situation: '適合重點特寫一種炸物小吃（如鹽酥雞、雞排），寫出外皮酥脆、咬下去多汁的口感。',
+                starter: '空氣中飄來陣陣誘人的香味，特別是那金黃酥脆的……，咬下一口……',
+                categories: [
+                  { name: '🍗 小吃名詞', words: ['鹽酥雞', '香雞排', '炸甜不辣', '花枝丸'] },
+                  { name: '😋 口感特徵', words: ['外皮卡滋卡滋響', '肉汁熱騰騰流出來', '九層塔香氣四溢', '胡椒味好香'] },
+                  { name: '✨ 好用詞語', words: ['外酥內嫩', '香氣四溢', '垂涎三尺', '香脆多汁'] }
+                ]
+              },
+              {
+                label: '選項 B（道地古早味）',
+                situation: '適合同時介紹「熱食（臭豆腐、滷肉飯）」搭配「冰涼飲料（珍珠奶茶）」的多樣選擇。',
+                starter: '攤位上的小吃應有盡有，有熱騰騰的……，還有冰涼解渴的……',
+                categories: [
+                  { name: '🧋 小吃搭配', words: ['外皮炸得酥脆的臭豆腐配泡菜', '香味濃郁的滷肉飯', 'Ｑ彈滑順的珍珠奶茶'] },
+                  { name: '😋 吃起來的感覺', words: ['酸酸甜甜很開胃', '醬汁濃郁下飯', '珍珠又軟又Ｑ', '甜度剛剛好'] },
+                  { name: '✨ 好用詞語', words: ['應有盡有', '津津有味', '香甜可口', '百吃不厭'] }
+                ]
+              },
+              {
+                label: '選項 C（忍不住一口接一口）',
+                situation: '適合用「不管是……，還是……，都讓人……」的句型，強調每一樣小吃都讓人停不下來。',
+                starter: '不管是外脆內軟的……，還是濃郁彈牙的……，都讓人……',
+                categories: [
+                  { name: '🤤 美味特徵', words: ['咬起來很有嚼勁', '湯頭鮮美甘甜', '甜甜鹹鹹真順口'] },
+                  { name: '🍽️ 吃的時候', words: ['吃得停不下來', '一口接著一口', '肚子好滿足'] },
+                  { name: '✨ 好用詞語', words: ['口齒留香', '回味無窮', '大快朵頤', '大飽口福'] }
+                ]
+              }
+            ]
+          },
+          {
+            qTitle: '提問三：吃到這些家鄉美食時，心裡有什麼樣的感受？',
+            options: [
+              {
+                label: '選項 A（好吃又難忘）',
+                situation: '適合寫吃完美食後摸摸肚子、豎起大拇指讚不絕口、回味無窮的開心反應。',
+                starter: '這份好滋味，不僅留在嘴裡，更讓我……',
+                categories: [
+                  { name: '💖 心情描寫', words: ['滿足地摸摸肚子', '臉上露出幸福的笑容', '忍不住豎起大拇指'] },
+                  { name: '✨ 好用詞語', words: ['讚不絕口', '心滿意足', '回味無窮', '大呼過癮'] }
+                ]
+              },
+              {
+                label: '選項 B（滿滿幸福感）',
+                situation: '適合寫吃飽後心裡暖洋洋、疲累都跑光、像家一樣溫暖幸福的感受。',
+                starter: '每吃一口，肚子飽飽的，心裡也覺得……',
+                categories: [
+                  { name: '💖 溫暖感覺', words: ['暖洋洋的', '好幸福', '所有的疲累都跑光了', '像家一樣溫暖'] },
+                  { name: '✨ 好用詞語', words: ['溫暖無比', '無比滿足', '笑容滿面', '充滿幸福'] }
+                ]
+              },
+              {
+                label: '選項 C（大家都說讚）',
+                situation: '適合用來推薦三重美食「便宜又大碗、物美價廉」，證明三重是名不虛傳的美食天堂。',
+                starter: '難怪大家總說三重是美食天堂，因為……',
+                categories: [
+                  { name: '💖 推薦原因', words: ['便宜又大碗', '料多又實在', '每一種小吃都充滿在地特色'] },
+                  { name: '✨ 好用詞語', words: ['名不虛傳', '物美價廉', '獨一無二', '數一數二'] }
+                ]
+              }
+            ]
+          }
+        ],
+        checklist: [
+          {
+            id: 'p2_c1',
+            text: '包含本段散列核心句「請到我的家鄉來，我的家鄉是美食豐富的三重。」',
+            checkFn: (t) => t.includes('請到我的家鄉來') && t.includes('三重')
+          },
+          {
+            id: 'p2_c2',
+            text: '描寫出夜市熱鬧氣氛（如：三和夜市、燈火通明、人山人海、叫賣聲、熱鬧非凡等）。',
+            checkFn: (t) => ['夜市', '燈火通明', '人山人海', '熱鬧', '人聲鼎沸', '叫賣', '攤販', '看板', '招牌', '目不暇給', '絡繹不絕', '人潮'].some(k => t.includes(k))
+          },
+          {
+            id: 'p2_c3',
+            text: '介紹至少兩種三重小吃（如：鹽酥雞、臭豆腐、珍珠奶茶、滷肉飯、雞排、地瓜球、蚵仔煎等）。',
+            checkFn: (t) => ['鹽酥雞', '雞排', '甜不辣', '花枝丸', '臭豆腐', '滷肉飯', '珍珠奶茶', '地瓜球', '蚵仔煎', '肉圓', '麵線', '冰', '湯', '小吃'].filter(k => t.includes(k)).length >= 2
+          },
+          {
+            id: 'p2_c4',
+            text: '寫出食物香味口感與滿足感受（如：香噴噴、酥脆、香氣四溢、垂涎三尺、心滿意足等）。',
+            checkFn: (t) => ['香', '酥', '脆', '嫩', 'Ｑ', '甜', '酸', '多汁', '好吃', '美味', '滋味', '滿足', '幸福', '讚不絕口', '回味無窮', '垂涎三尺', '口齒留香', '大飽口福'].some(k => t.includes(k))
+          }
+        ]
+      },
+      {
+        id: 'p3',
+        tabTitle: '第三段：人情味',
+        badge: '第 3 段',
+        title: '家鄉的人情味',
+        themeColor: 'rose',
+        coreSentence: '請到我的家鄉來，我的家鄉是人情溫暖的三重。',
+        targetChars: 120,
+        placeholder: '請接在開頭核心句後面，寫一寫平日街坊鄰居或老闆親切打招呼的樣子、互相幫忙的小故事，以及這份溫暖帶給家鄉的活力！',
+        questions: [
+          {
+            qTitle: '提問一：在平日的生活或巷子裡，三重的人們有哪些親切熱情的表現？',
+            options: [
+              {
+                label: '選項 A（親切的鄰居）',
+                situation: '適合寫走在巷子裡時，看到阿公阿嬤乘涼聊天、鄰居揮手打招呼或分享點心的溫馨日常。',
+                starter: '走在熟悉的巷子裡，處處可以看到……',
+                categories: [
+                  { name: '👵 人物是誰', words: ['坐在門口乘涼聊天的阿公阿嬤', '笑咪咪打招呼的鄰居', '熱心的志工媽媽'] },
+                  { name: '👋 在做什麼', words: ['大聲揮手說早安', '互相分享好吃的點心', '關心大家最近過得好不好'] },
+                  { name: '✨ 好用詞語', words: ['和樂融融', '親切溫暖', '滿臉笑容', '熱情好客'] }
+                ]
+              },
+              {
+                label: '選項 B（溫暖的打招呼）',
+                situation: '適合寫上學或放學遇到長輩時，長輩笑咪咪問候「吃飽了沒？」、「小心過馬路喔！」的對話畫面。',
+                starter: '每當遇見熟識的長輩，他們總是帶著親切的笑容問……',
+                categories: [
+                  { name: '💬 常常聽到的話', words: ['「下課啦？」', '「吃飽了沒？」', '「要小心過馬路喔！」'] },
+                  { name: '😊 神態動作', words: ['摸摸我的頭', '笑得眼睛瞇成一條線', '露出溫和親切的眼神'] },
+                  { name: '✨ 好用詞語', words: ['和藹可親', '熱情洋溢', '笑咪咪', '慈祥和善'] }
+                ]
+              },
+              {
+                label: '選項 C（熱情的老闆）',
+                situation: '適合寫去市場或小吃店買東西時，老闆多夾青菜、熱情招呼、像家人一樣照顧我們的場景。',
+                starter: '就連去市場買東西或去吃麵，老闆也總是熱情地……',
+                categories: [
+                  { name: '🍲 老闆的舉動', words: ['多夾一點青菜給我', '笑著說「下次再來喔！」', '幫忙拿重重的東西'] },
+                  { name: '🏠 感覺如何', words: ['像自己的家人一樣照顧我們', '店裡總是笑聲不斷'] },
+                  { name: '✨ 好用詞語', words: ['大方熱情', '親切隨和', '笑面迎人', '賓至如歸'] }
+                ]
+              }
+            ]
+          },
+          {
+            qTitle: '提問二：你有沒有看過或遇過鄰居互相幫忙的溫暖事情？',
+            options: [
+              {
+                label: '選項 A（大家互相幫忙）',
+                situation: '適合寫平時社區裡只要有人遇到困難，大家都會同心協力、主動上前幫忙的團結精神。',
+                starter: '每當有人需要幫助時，大家總是……',
+                categories: [
+                  { name: '🤝 幫忙舉動', words: ['馬上主動跑上前幫忙', '一起動手解決問題', '大方借工具'] },
+                  { name: '❤️ 大家的心情', words: ['不分你我', '同心協力', '熱心又善良'] },
+                  { name: '✨ 好用詞語', words: ['互相幫助', '團結合作', '主動幫忙', '熱心助人'] }
+                ]
+              },
+              {
+                label: '選項 B（難忘的小故事）',
+                situation: '適合寫一件具體發生的感人事件（例如：突然下雨幫忙收衣服、跌倒被扶起、問路熱心帶路）。',
+                starter: '記得有一次……，多虧了熱心的鄰居……',
+                categories: [
+                  { name: '🌧️ 發生什麼事', words: ['忽然下大雨幫忙收衣服', '走路跌倒了好心人扶我起來', '找不到路時阿姨帶我回家'] },
+                  { name: '🙏 感受詞彙', words: ['心裡滿滿的感謝', '及時送來了雨傘', '覺得好感動'] },
+                  { name: '✨ 好用詞語', words: ['雪中送炭', '及時幫忙', '非常感動', '銘記在心'] }
+                ]
+              },
+              {
+                label: '選項 C（溫馨好鄰居）',
+                situation: '適合寫平常街坊鄰居互相照應（幫忙看門、過節送粽子湯圓、一起打掃）像一家人的互動。',
+                starter: '平常大家都會彼此照應，不管是……還是……，都……',
+                categories: [
+                  { name: '🏡 生活小事', words: ['不在家時幫忙看門', '過節時分享熱呼呼的粽子和湯圓', '一起打掃巷道'] },
+                  { name: '🥰 氣氛描寫', words: ['像一家人一樣親近', '住在這裡很安心'] },
+                  { name: '✨ 好用詞語', words: ['敦親睦鄰', '和睦相處', '溫馨熱鬧', '互相照應'] }
+                ]
+              }
+            ]
+          },
+          {
+            qTitle: '提問三：這份溫暖的人情味，讓你覺得家鄉具有怎樣的活力？',
+            options: [
+              {
+                label: '選項 A（充滿活力朝氣）',
+                situation: '適合寫因為有這份人情味，讓三重充滿笑聲、生氣蓬勃、一點也不冷漠的活力感。',
+                starter: '正是因為這份溫暖，讓三重變得更加……',
+                categories: [
+                  { name: '🌟 家鄉感覺', words: ['充滿朝氣與笑聲', '到處都熱鬧有活力', '一點也不冷冰冰'] },
+                  { name: '✨ 好用詞語', words: ['生氣蓬勃', '充滿朝氣', '生機盎然', '活力滿滿'] }
+                ]
+              },
+              {
+                label: '選項 B（像個溫暖的大家庭）',
+                situation: '適合寫生活在三重就像在溫暖的大家庭裡，讓人每天都覺得安心踏實、平安快樂。',
+                starter: '生活在這裡，就像在一個溫暖的大家庭，讓人覺得……',
+                categories: [
+                  { name: '🌟 心情感受', words: ['很有安全感', '住得好安心', '天天都很快樂'] },
+                  { name: '✨ 好用詞語', words: ['安心踏實', '非常幸福', '溫暖在心', '平安快樂'] }
+                ]
+              },
+              {
+                label: '選項 C（最珍貴的寶貝）',
+                situation: '適合用來總結人情味是三重最無可取代的寶藏，把大家的心緊緊連在一起。',
+                starter: '這份濃厚的人情味，是家鄉最珍貴的寶藏，因為……',
+                categories: [
+                  { name: '🌟 原因描述', words: ['比美麗的風景更溫暖', '讓大家的心緊緊連在一起', '是別人學不來的特色'] },
+                  { name: '✨ 好用詞語', words: ['非常珍貴', '無可取代', '深深感動', '溫暖人心'] }
+                ]
+              }
+            ]
+          }
+        ],
+        checklist: [
+          {
+            id: 'p3_c1',
+            text: '包含本段散列核心句「請到我的家鄉來，我的家鄉是人情溫暖的三重。」',
+            checkFn: (t) => t.includes('請到我的家鄉來') && t.includes('三重')
+          },
+          {
+            id: 'p3_c2',
+            text: '寫出鄰居、長輩或老闆親切熱情的樣子（如：打招呼、笑容、熱情好客、和藹可親等）。',
+            checkFn: (t) => ['鄰居', '阿公', '阿嬤', '長輩', '老闆', '阿姨', '志工', '打招呼', '問候', '笑', '親切', '熱情', '和藹可親', '和樂融融'].some(k => t.includes(k))
+          },
+          {
+            id: 'p3_c3',
+            text: '寫出互相幫忙或彼此照應的故事（如：幫忙、助人、分享、雨傘、扶、照應、敦親睦鄰等）。',
+            checkFn: (t) => ['幫忙', '助人', '幫助', '分享', '雨', '傘', '扶', '帶路', '問路', '照應', '看門', '團結', '雪中送炭', '敦親睦鄰', '一家人'].some(k => t.includes(k))
+          },
+          {
+            id: 'p3_c4',
+            text: '說明人情味帶給家鄉的活力或自己的感受（如：生氣蓬勃、朝氣、活力、溫暖、幸福、安心、寶藏等）。',
+            checkFn: (t) => ['活力', '朝氣', '生氣蓬勃', '生機盎然', '安心', '幸福', '溫暖', '感動', '珍貴', '寶藏', '無可取代', '自豪'].some(k => t.includes(k))
+          }
+        ]
+      },
+      {
+        id: 'p4',
+        tabTitle: '第四段：結尾',
+        badge: '第 4 段',
+        title: '結尾呼應與邀請',
+        themeColor: 'indigo',
+        coreSentence: '來吧，請到我的家鄉來！',
+        targetChars: 60,
+        placeholder: '最後一段已經幫你放好散列結尾句「來吧，請到我的家鄉來！」囉！請在後面總結三重的美景、美食和人情味，熱情邀請朋友來作客！',
+        questions: [
+          {
+            qTitle: '提問一：回想前面的介紹，你會用什麼話總結三重的魅力？',
+            options: [
+              {
+                label: '選項 A（景色好又好吃）',
+                situation: '適合用來把前面寫的「風景優美」和「美食、人情」串聯起來做總結。',
+                starter: '這就是我的家鄉，一個不僅風景優美，而且……的地方。',
+                categories: [
+                  { name: '🌈 串聯特色', words: ['小吃超級多又美味', '鄰居親切又熱情', '生活方便又熱鬧'] },
+                  { name: '✨ 好用詞語', words: ['充滿魅力', '豐富好玩', '獨具特色', '熱鬧溫暖'] }
+                ]
+              },
+              {
+                label: '選項 B（我最愛的家鄉）',
+                situation: '適合用來表達三重雖然樸實，卻擁有美景、美食與笑臉等讓人引以為傲的寶物。',
+                starter: '三重雖然樸實，卻擁有許多迷人的……與……',
+                categories: [
+                  { name: '💎 特色寶物', words: ['美麗的河濱美景', '吃不完的美食小吃', '一張張親切熱情的笑臉'] },
+                  { name: '✨ 好用詞語', words: ['引以為傲', '深得人心', '處處有驚喜', '讓人喜愛'] }
+                ]
+              },
+              {
+                label: '選項 C（白天晚上都好玩）',
+                situation: '適合用時間對比，總結「白天逛公園看風景、晚上逛夜市吃美食」的全天候魅力。',
+                starter: '無論是白天的……，還是晚上的……，都展現出三重的迷人風貌。',
+                categories: [
+                  { name: '☀️🌙 對比描寫', words: ['白天在大都會公園騎單車看水漾風光', '晚上在三和夜市吃香噴噴小吃'] },
+                  { name: '✨ 好用詞語', words: ['各有各的好', '精彩好玩', '熱鬧又美麗', '百看不厭'] }
+                ]
+              }
+            ]
+          },
+          {
+            qTitle: '提問二：如果你的好朋友來三重找你玩，你會想帶他體驗什麼？',
+            options: [
+              {
+                label: '選項 A（一日好行程）',
+                situation: '適合設計充實的三重一日遊，一次把「去公園、吃美食、感受人情」三個願望排進去！',
+                starter: '只要你來到這裡，我一定帶你去……，品嚐……，感受……',
+                categories: [
+                  { name: '🎒 體驗行程', words: ['在大都會公園的大草地上奔跑吹微風', '大口品嚐夜市酥脆香甜的美食', '體會三重人最熱情的大聲招呼'] },
+                  { name: '✨ 好用詞語', words: ['親自體驗', '大飽口福', '滿載而歸', '開心遊玩'] }
+                ]
+              },
+              {
+                label: '選項 B（慢慢走慢慢看）',
+                situation: '適合邀請朋友放慢腳步，騎單車吹河風、鑽小巷找美食、聽長輩聊天，發現驚喜。',
+                starter: '不妨放慢腳步，走一趟……，你一定會發現……',
+                categories: [
+                  { name: '🚲 行動描寫', words: ['騎單車吹著舒服的河風', '鑽進小巷子尋找隱藏的小吃', '聽聽街坊阿公阿嬤親切的閒聊'] },
+                  { name: '✨ 好用詞語', words: ['驚喜連連', '大開眼界', '非常值得', '深深吸引'] }
+                ]
+              },
+              {
+                label: '選項 C（保證會愛上）',
+                situation: '適合用充滿自信的語氣，告訴朋友只要親自來過一次，一定會深深愛上這裡。',
+                starter: '只要親自來感受一次，相信你也會深深愛上……',
+                categories: [
+                  { name: '💘 愛上的事物', words: ['這片美麗的風景', '停不下來的好滋味', '這個熱鬧又溫暖的好地方'] },
+                  { name: '✨ 好用詞語', words: ['一見傾心', '依依不捨', '深深著迷', '念念不忘'] }
+                ]
+              }
+            ]
+          },
+          {
+            qTitle: '提問三：請用最真誠、熱情的話，大聲邀請大家來作客！',
+            options: [
+              {
+                label: '選項 A（快快出發）',
+                situation: '適合用在段落最後一句，催促好朋友快背上背包出發來三重玩。',
+                starter: '別再猶豫了，快背上背包，來……吧！',
+                categories: [
+                  { name: '📣 邀請動作', words: ['跟我們一起去公園騎車', '來嘗嘗看夜市的美食', '來和熱情的三重人做朋友'] },
+                  { name: '✨ 好用詞語', words: ['熱情歡迎', '迫不及待', '隨時歡迎', '快來玩吧'] }
+                ]
+              },
+              {
+                label: '選項 B（張開雙手歡迎你）',
+                situation: '適合用張開雙手、滿心期待的熱情姿態，歡迎遠方朋友來當最棒的客人。',
+                starter: '親愛的朋友，我們隨時張開雙手歡迎你，快來……！',
+                categories: [
+                  { name: '🤗 歡迎語境', words: ['感受這座熱鬧城市的活力', '當我們最棒的客人'] },
+                  { name: '✨ 好用詞語', words: ['熱烈歡迎', '滿心期待', '展開雙臂', '真誠邀請'] }
+                ]
+              },
+              {
+                label: '選項 C（心動不如行動）',
+                situation: '適合再次強調「心動不如行動」，邀請讀者親自來看看大橋、吃小吃、體會人情味。',
+                starter: '聽了這麼多介紹，你心動了嗎？快來三重親自體驗吧！',
+                categories: [
+                  { name: '🎯 串聯重點', words: ['看看漂亮的新北大橋', '吃一口熱呼呼的炸小吃', '體會最溫暖的人情味'] },
+                  { name: '✨ 好用詞語', words: ['心動不如行動', '請到我的家鄉來', '熱情邀請', '親身體驗'] }
+                ]
+              }
+            ]
+          }
+        ],
+        checklist: [
+          {
+            id: 'p4_c1',
+            text: '包含散列結尾句「來吧，請到我的家鄉來！」發出熱情邀請。',
+            checkFn: (t) => t.includes('來吧') && t.includes('請到我的家鄉來')
+          },
+          {
+            id: 'p4_c2',
+            text: '呼應前面介紹的三重魅力（包含風景／公園／大橋、美食／夜市、或人情／熱情等關鍵特色）。',
+            checkFn: (t) => {
+              const hasView = ['風景', '美景', '公園', '大橋', '河濱', '風光'].some(k => t.includes(k));
+              const hasFood = ['美食', '小吃', '夜市', '美味', '好滋味', '口福'].some(k => t.includes(k));
+              const hasPeople = ['人情', '熱情', '鄰居', '笑臉', '溫暖', '阿公阿嬤'].some(k => t.includes(k));
+              return (hasView ? 1 : 0) + (hasFood ? 1 : 0) + (hasPeople ? 1 : 0) >= 2;
+            }
+          },
+          {
+            id: 'p4_c3',
+            text: '寫出對朋友的體驗邀請或歡迎語句（如：帶你去、品嚐、體驗、歡迎、背包、心動等）。',
+            checkFn: (t) => ['帶你', '品嚐', '體驗', '歡迎', '背包', '心動', '作客', '來玩', '感受', '愛上', '回憶'].some(k => t.includes(k))
+          }
+        ]
+      }
+    ];
+
+    // ==========================================
+    // 2. 應用程式狀態管理 (支援 LocalStorage 防遺失，並預填各段開頭核心句)
+    // ==========================================
+    const STORAGE_KEY = 'sanchong_essay_grade4_v3';
+
+    function getDefaultTexts() {
+      return {
+        p1: '　　請到我的家鄉來，我的家鄉是風景優美的三重。',
+        p2: '　　請到我的家鄉來，我的家鄉是美食豐富的三重。',
+        p3: '　　請到我的家鄉來，我的家鄉是人情溫暖的三重。',
+        p4: '　　來吧，請到我的家鄉來！'
+      };
+    }
+
+    let appState = {
+      activeTab: 'p1', // 'p1', 'p2', 'p3', 'p4', 'preview'
+      texts: getDefaultTexts(),
+      // 記錄每個段落、每個提問目前選中的視角選項 (0=A, 1=B, 2=C)
+      selectedOptions: {
+        p1: [0, 0, 0],
+        p2: [0, 0, 0],
+        p3: [0, 0, 0],
+        p4: [0, 0, 0]
+      }
+    };
+
+    // 從瀏覽器讀取先前儲存的進度
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          const defaults = getDefaultTexts();
+          appState = {
+            ...appState,
+            ...parsed,
+            texts: {
+              p1: (parsed.texts && parsed.texts.p1 && parsed.texts.p1.trim()) ? parsed.texts.p1 : defaults.p1,
+              p2: (parsed.texts && parsed.texts.p2 && parsed.texts.p2.trim()) ? parsed.texts.p2 : defaults.p2,
+              p3: (parsed.texts && parsed.texts.p3 && parsed.texts.p3.trim()) ? parsed.texts.p3 : defaults.p3,
+              p4: (parsed.texts && parsed.texts.p4 && parsed.texts.p4.trim()) ? parsed.texts.p4 : defaults.p4
+            },
+            selectedOptions: { ...appState.selectedOptions, ...(parsed.selectedOptions || {}) }
+          };
+        }
+      } catch (e) {
+        console.error('讀取儲存資料失敗:', e);
+      }
+    }
+
+    // 儲存進度到瀏覽器
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        const statusEl = document.getElementById('save-status');
+        if (statusEl) {
+          statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-300 inline-block"></span> 已自動儲存進度`;
+        }
+      } catch (e) {
+        console.error('儲存資料失敗:', e);
+      }
+    }
+
+    // ==========================================
+    // 3. 工具函式 (字數計算、游標插入、剪貼簿複製、Toast通知)
+    // ==========================================
+    function countValidChars(str) {
+      if (!str) return 0;
+      return str.replace(/[\s\u3000]/g, '').length;
+    }
+
+    // 在指定段落的 textarea 游標位置插入文字
+    function insertTextAtCursor(paraId, textToInsert) {
+      const textarea = document.getElementById(`textarea-${paraId}`);
+      if (!textarea) return;
+
+      const start = textarea.selectionStart;
+      const end = textarea.selectionEnd;
+      const currentVal = textarea.value;
+
+      const newVal = currentVal.substring(0, start) + textToInsert + currentVal.substring(end);
+      textarea.value = newVal;
+      appState.texts[paraId] = newVal;
+
+      textarea.focus();
+      const newCursorPos = start + textToInsert.length;
+      textarea.setSelectionRange(newCursorPos, newCursorPos);
+
+      updateWordCountUI(paraId);
+      updateChecklistUI(paraId);
+      renderTabs();
+      saveState();
+      showToast(`已插入：「${textToInsert}」`);
+    }
+
+    // 更新字數徽章與進度條
+    function updateWordCountUI(paraId) {
+      const para = WRITING_DATA.find(item => item.id === paraId);
+      if (!para) return;
+      const count = countValidChars(appState.texts[paraId]);
+      const badgeEl = document.getElementById(`wordcount-${paraId}`);
+      if (badgeEl) {
+        const isReached = count >= para.targetChars;
+        badgeEl.className = `px-3 py-1 rounded-full text-xs font-black ${
+          isReached
+            ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+            : 'bg-slate-100 text-slate-700 border border-slate-200'
+        }`;
+        badgeEl.innerHTML = `${isReached ? '🌟 達標！' : '✍️ 字數：'} ${count} / 建議 ${para.targetChars} 字`;
+      }
+    }
+
+    // 顯示友善的浮動通知
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bgClass =
+        type === 'warn'
+          ? 'bg-amber-500 text-amber-950'
+          : type === 'info'
+          ? 'bg-blue-600 text-white'
+          : 'bg-slate-800 text-white';
+
+      toast.className = `${bgClass} px-4 py-2.5 rounded-2xl shadow-lg text-sm font-bold flex items-center gap-2 transition-all duration-300 translate-y-2 opacity-0`;
+      toast.innerHTML = `<span>${type === 'warn' ? '💡' : '✨'}</span><span>${message}</span>`;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 2200);
+    }
+
+    // 複製文字到剪貼簿 (相容 iframe 環境)
+    function copyToClipboard(text, successMsg) {
+      if (!text || !text.trim()) {
+        showToast('目前還沒有文字可以複製喔！', 'warn');
+        return;
+      }
+      const tempTextarea = document.createElement('textarea');
+      tempTextarea.value = text;
+      tempTextarea.style.position = 'fixed';
+      tempTextarea.style.left = '-9999px';
+      document.body.appendChild(tempTextarea);
+      tempTextarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (err) {
+        showToast('複製失敗，請手動選取複製', 'warn');
+      }
+      document.body.removeChild(tempTextarea);
+    }
+
+    // ==========================================
+    // 4. 畫面渲染邏輯
+    // ==========================================
+    function getThemeClasses(color) {
+      const themes = {
+        emerald: {
+          bgLight: 'bg-emerald-50',
+          border: 'border-emerald-200',
+          textDark: 'text-emerald-900',
+          badge: 'bg-emerald-600 text-white',
+          btnPrimary: 'bg-emerald-600 hover:bg-emerald-700 text-white',
+          chipBg: 'bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border-emerald-300',
+          tabActive: 'bg-emerald-600 text-white border-emerald-600 shadow-md'
+        },
+        orange: {
+          bgLight: 'bg-orange-50',
+          border: 'border-orange-200',
+          textDark: 'text-orange-900',
+          badge: 'bg-orange-500 text-white',
+          btnPrimary: 'bg-orange-500 hover:bg-orange-600 text-white',
+          chipBg: 'bg-orange-50 hover:bg-orange-100 text-orange-900 border-orange-300',
+          tabActive: 'bg-orange-500 text-white border-orange-500 shadow-md'
+        },
+        rose: {
+          bgLight: 'bg-rose-50',
+          border: 'border-rose-200',
+          textDark: 'text-rose-900',
+          badge: 'bg-rose-500 text-white',
+          btnPrimary: 'bg-rose-500 hover:bg-rose-600 text-white',
+          chipBg: 'bg-rose-50 hover:bg-rose-100 text-rose-900 border-rose-300',
+          tabActive: 'bg-rose-500 text-white border-rose-500 shadow-md'
+        },
+        indigo: {
+          bgLight: 'bg-indigo-50',
+          border: 'border-indigo-200',
+          textDark: 'text-indigo-900',
+          badge: 'bg-indigo-600 text-white',
+          btnPrimary: 'bg-indigo-600 hover:bg-indigo-700 text-white',
+          chipBg: 'bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border-indigo-300',
+          tabActive: 'bg-indigo-600 text-white border-indigo-600 shadow-md'
+        }
+      };
+      return themes[color] || themes.emerald;
+    }
+
+    // 渲染上方 5 個分頁按鈕
+    function renderTabs() {
+      const tabContainer = document.getElementById('tab-buttons');
+      if (!tabContainer) return;
+
+      let html = '';
+      WRITING_DATA.forEach((p) => {
+        const isActive = appState.activeTab === p.id;
+        const currentText = appState.texts[p.id] || '';
+        const charCount = countValidChars(currentText);
+        const checkedCount = p.checklist.filter(item => item.checkFn(currentText)).length;
+        const allChecked = checkedCount === p.checklist.length;
+
+        html += `
+          <button
+            onclick="switchTab('${p.id}')"
+            class="p-3 rounded-2xl border-2 text-left transition-all flex flex-col justify-between shadow-2xs ${
+              isActive
+                ? 'bg-white border-blue-600 ring-2 ring-blue-200 shadow-md -translate-y-0.5'
+                : 'bg-white/80 hover:bg-white border-slate-200 text-slate-600'
+            }"
+          >
+            <div class="flex items-center justify-between w-full mb-1">
+              <span class="text-xs font-black px-2 py-0.5 rounded-full ${
+                isActive ? 'bg-blue-600 text-white' : 'bg-slate-200 text-slate-700'
+              }">${p.badge}</span>
+              <span class="text-xs font-bold ${allChecked ? 'text-emerald-600' : 'text-amber-600'}">
+                ${allChecked ? '✅ 檢核全過' : `自動檢核 ${checkedCount}/${p.checklist.length}`}
+              </span>
+            </div>
+            <div class="font-black text-base ${isActive ? 'text-slate-900' : 'text-slate-700'}">
+              ${p.title}
+            </div>
+            <div class="text-xs mt-1 font-medium ${charCount >= p.targetChars ? 'text-emerald-600 font-bold' : 'text-slate-500'}">
+              目前 ${charCount} / 建議 ${p.targetChars} 字
+            </div>
+          </button>
+        `;
+      });
+
+      // 第五個分頁：完稿總覽
+      const totalChars = ['p1', 'p2', 'p3', 'p4'].reduce((sum, id) => sum + countValidChars(appState.texts[id]), 0);
+      const isPreviewActive = appState.activeTab === 'preview';
+      html += `
+        <button
+          onclick="switchTab('preview')"
+          class="col-span-2 sm:col-span-1 p-3 rounded-2xl border-2 text-left transition-all flex flex-col justify-between shadow-2xs ${
+            isPreviewActive
+              ? 'bg-amber-400 border-amber-600 text-amber-950 ring-2 ring-amber-200 shadow-md -translate-y-0.5'
+              : 'bg-amber-50 hover:bg-amber-100 border-amber-300 text-amber-900'
+          }"
+        >
+          <div class="flex items-center justify-between w-full mb-1">
+            <span class="text-xs font-black px-2 py-0.5 rounded-full bg-amber-600 text-white">完稿區</span>
+            <span class="text-base">🎉</span>
+          </div>
+          <div class="font-black text-base">合併全文預覽</div>
+          <div class="text-xs mt-1 font-bold">全篇總計：${totalChars} 字</div>
+        </button>
+      `;
+
+      tabContainer.innerHTML = html;
+    }
+
+    function switchTab(tabId) {
+      appState.activeTab = tabId;
+      saveState();
+      renderTabs();
+      renderWorkspace();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // 切換提問的選項 (A / B / C)
+    function selectQuestionOption(paraId, qIndex, optIndex) {
+      appState.selectedOptions[paraId][qIndex] = optIndex;
+      saveState();
+      renderWorkspace();
+    }
+
+    // 產生單段自我檢核表內部 HTML (由電腦即時自動判斷文字內容)
+    function buildChecklistInnerHTML(para, text) {
+      const evaluated = para.checklist.map(item => ({
+        ...item,
+        passed: item.checkFn(text)
+      }));
+      const passedCount = evaluated.filter(item => item.passed).length;
+      const isAllPassed = passedCount === para.checklist.length;
+
+      let itemsHTML = '';
+      evaluated.forEach(item => {
+        itemsHTML += `
+          <div
+            class="flex items-start gap-3 p-3 rounded-xl border-2 transition-all duration-300 ${
+              item.passed
+                ? 'bg-emerald-50 border-emerald-400 text-emerald-950 shadow-2xs'
+                : 'bg-rose-50/40 border-rose-200 text-slate-700'
+            }"
+          >
+            <div class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 mt-0.5 font-black text-sm border-2 transition-colors ${
+              item.passed
+                ? 'bg-emerald-500 border-emerald-500 text-white'
+                : 'bg-white border-rose-300 text-rose-400'
+            }">
+              ${item.passed ? '✓' : '！'}
+            </div>
+            <div class="flex-1">
+              <span class="text-sm font-bold leading-snug block ${item.passed ? 'text-emerald-900' : 'text-slate-800'}">
+                ${item.text}
+              </span>
+              <span class="text-xs font-black mt-0.5 inline-block ${item.passed ? 'text-emerald-600' : 'text-rose-500'}">
+                ${item.passed ? '✅ 已達成！' : '⚠️ 尚未寫到這項重點喔，試著加上去吧！'}
+              </span>
+            </div>
+          </div>
+        `;
+      });
+
+      return `
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">${isAllPassed ? '🏆' : '🤖'}</span>
+            <div>
+              <h3 class="font-black text-slate-800 text-base">${para.badge}電腦自動檢核表</h3>
+              <p class="text-xs text-slate-500 font-medium">寫作時電腦會自動幫你檢查，寫到重點就會自動打勾變綠色喔！</p>
+            </div>
+          </div>
+          <span class="text-xs font-black px-2.5 py-1 rounded-full shrink-0 ${
+            isAllPassed ? 'bg-emerald-500 text-white' : 'bg-rose-100 text-rose-800'
+          }">
+            ${passedCount} / ${para.checklist.length} 達成
+          </span>
+        </div>
+
+        <div class="space-y-2">
+          ${itemsHTML}
+        </div>
+
+        ${
+          isAllPassed
+            ? `<div class="bg-emerald-500 text-white text-xs font-black p-2.5 rounded-xl text-center">
+                🎉 太棒了！電腦偵測到你已經寫出${para.title}的所有重點，可以前進下一段囉！
+              </div>`
+            : ''
+        }
+      `;
+    }
+
+    // 即時更新右側檢核表區塊（不重繪整個畫面，避免打字游標跳掉）
+    function updateChecklistUI(paraId) {
+      const para = WRITING_DATA.find(item => item.id === paraId);
+      const box = document.getElementById(`checklist-box-${paraId}`);
+      if (!para || !box) return;
+      const currentText = appState.texts[paraId] || '';
+      const isAllPassed = para.checklist.every(item => item.checkFn(currentText));
+      box.className = `bg-white rounded-3xl border-2 ${
+        isAllPassed ? 'border-emerald-400 shadow-emerald-100' : 'border-amber-300'
+      } p-4 shadow-md space-y-3 transition-colors`;
+      box.innerHTML = buildChecklistInnerHTML(para, currentText);
+    }
+
+    // 渲染主工作區
+    function renderWorkspace() {
+      const container = document.getElementById('main-workspace');
+      if (!container) return;
+
+      if (appState.activeTab === 'preview') {
+        renderPreviewWorkspace(container);
+        return;
+      }
+
+      const para = WRITING_DATA.find(item => item.id === appState.activeTab);
+      if (!para) return;
+      const theme = getThemeClasses(para.themeColor);
+      const currentText = appState.texts[para.id] || '';
+      const charCount = countValidChars(currentText);
+
+      // 產生三個引導提問卡片 HTML
+      let questionsHTML = '';
+      para.questions.forEach((q, qIdx) => {
+        const selectedOptIdx = appState.selectedOptions[para.id][qIdx] || 0;
+        const activeOpt = q.options[selectedOptIdx];
+
+        // A/B/C 三視角切換按鈕
+        let optionTabsHTML = '';
+        q.options.forEach((opt, oIdx) => {
+          const isOptSelected = oIdx === selectedOptIdx;
+          optionTabsHTML += `
+            <button
+              onclick="selectQuestionOption('${para.id}', ${qIdx}, ${oIdx})"
+              class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition-all ${
+                isOptSelected
+                  ? `${theme.tabActive}`
+                  : 'bg-white hover:bg-slate-50 text-slate-600 border-slate-200'
+              }"
+            >
+              ${opt.label}
+            </button>
+          `;
+        });
+
+        // 積木詞庫分類按鈕
+        let categoriesHTML = '';
+        activeOpt.categories.forEach((cat) => {
+          let chipsHTML = '';
+          cat.words.forEach((word) => {
+            const safeWord = word.replace(/'/g, "\\'");
+            chipsHTML += `
+              <button
+                onclick="insertTextAtCursor('${para.id}', '${safeWord}')"
+                class="word-chip ${theme.chipBg} border px-2.5 py-1 rounded-xl text-xs sm:text-sm font-bold shadow-2xs flex items-center gap-1"
+                title="點擊將「${word}」插入作文中"
+              >
+                <span>+</span><span>${word}</span>
+              </button>
+            `;
+          });
+
+          categoriesHTML += `
+            <div class="space-y-1.5">
+              <div class="text-xs font-black text-slate-500">${cat.name}</div>
+              <div class="flex flex-wrap gap-1.5">
+                ${chipsHTML}
+              </div>
+            </div>
+          `;
+        });
+
+        questionsHTML += `
+          <div class="bg-white rounded-3xl border-2 ${theme.border} p-4 sm:p-5 shadow-xs space-y-3.5">
+            <div class="flex items-start gap-2.5">
+              <span class="${theme.badge} text-xs font-black px-2.5 py-1 rounded-xl shrink-0 mt-0.5">
+                問題 ${qIdx + 1}
+              </span>
+              <h3 class="font-black text-base sm:text-lg text-slate-800 leading-snug">
+                ${q.qTitle}
+              </h3>
+            </div>
+
+            <!-- 視角選擇鈕 -->
+            <div class="flex flex-wrap gap-2">
+              ${optionTabsHTML}
+            </div>
+
+            <!-- 開頭引導句帶入框 + 適用情境提示 -->
+            <div class="${theme.bgLight} ${theme.border} border rounded-xl p-3 space-y-2">
+              <div class="flex items-start gap-1.5 bg-white/80 px-2.5 py-1.5 rounded-lg border ${theme.border}">
+                <span class="text-xs font-black ${theme.textDark} shrink-0">🎯 適用情境：</span>
+                <span class="text-xs font-bold text-slate-700 leading-relaxed">${activeOpt.situation}</span>
+              </div>
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="text-sm">
+                  <span class="text-xs font-black ${theme.textDark} block mb-0.5">🗣️ 參考句型（點擊右側帶入，再把「……」改寫成自己的話）：</span>
+                  <span class="font-bold text-slate-800">「${activeOpt.starter}」</span>
+                </div>
+                <button
+                  onclick="insertTextAtCursor('${para.id}', '${activeOpt.starter.replace(/'/g, "\\'")}')"
+                  class="word-chip shrink-0 ${theme.btnPrimary} px-3.5 py-2 rounded-xl text-xs sm:text-sm font-black shadow-xs flex items-center justify-center gap-1"
+                >
+                  <span>📥</span> 帶入句型
+                </button>
+              </div>
+            </div>
+
+            <!-- 積木式詞庫 -->
+            <div class="bg-slate-50/80 rounded-2xl p-3 border border-slate-200/80 space-y-2.5">
+              <div class="text-xs font-bold text-slate-500 flex items-center gap-1">
+                <span>🧱</span> 點擊下方積木詞語，就能直接放進你的段落裡組裝句子喔！
+              </div>
+              ${categoriesHTML}
+            </div>
+          </div>
+        `;
+      });
+
+      // 產生自我檢核表 HTML (電腦自動偵測)
+      const isAllChecked = para.checklist.every(c => c.checkFn(currentText));
+      const checklistBoxHTML = buildChecklistInnerHTML(para, currentText);
+
+      container.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- 左側：寫作引導鷹架與積木詞庫 (佔 7 欄) -->
+          <div class="lg:col-span-7 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-xl font-black text-slate-800 flex items-center gap-2">
+                <span class="${theme.badge} px-3 py-1 rounded-xl text-sm">${para.badge}</span>
+                <span>${para.title} — 寫作鷹架引導</span>
+              </h2>
+            </div>
+
+            ${questionsHTML}
+          </div>
+
+          <!-- 右側：獨立寫作區 + 電腦自動檢核表 (佔 5 欄，在桌機版可維持在視野內) -->
+          <div class="lg:col-span-5 space-y-4 lg:sticky lg:top-24">
+            <!-- 寫作卡片 -->
+            <div class="bg-white rounded-3xl border-2 border-slate-300 shadow-md overflow-hidden">
+              <!-- 散列核心句提示（已自動預填在編輯區開頭，並提供還原開頭句按鈕） -->
+              <div class="${theme.bgLight} border-b ${theme.border} p-4">
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <span class="text-xs font-black tracking-wider ${theme.textDark}">
+                    📌 本段散列核心句（已自動幫你打在段落開頭囉！）
+                  </span>
+                  <button
+                    onclick="restoreCoreSentence('${para.id}')"
+                    class="word-chip bg-white hover:bg-slate-50 ${theme.textDark} border ${theme.border} text-xs font-black px-2.5 py-1 rounded-lg shadow-2xs"
+                    title="如果不小心刪掉開頭句，點這裡可以補回開頭"
+                  >
+                    ↺ 補回開頭句
+                  </button>
+                </div>
+                <p class="font-black text-base text-slate-900 bg-white/80 px-3 py-2 rounded-xl border ${theme.border}">
+                  「${para.coreSentence}」
+                </p>
+              </div>
+
+              <!-- 編輯器頂部工具列 -->
+              <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
+                <span id="wordcount-${para.id}" class="px-3 py-1 rounded-full text-xs font-black ${
+                  charCount >= para.targetChars
+                    ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                    : 'bg-slate-100 text-slate-700 border border-slate-200'
+                }">
+                  ${charCount >= para.targetChars ? '🌟 達標！' : '✍️ 字數：'} ${charCount} / 建議 ${para.targetChars} 字
+                </span>
+
+                <div class="flex items-center gap-1.5">
+                  <button
+                    onclick="copyParagraph('${para.id}')"
+                    class="text-xs font-bold bg-sky-100 hover:bg-sky-200 text-sky-900 px-2.5 py-1.5 rounded-lg border border-sky-300"
+                  >
+                    📋 複製本段
+                  </button>
+                </div>
+              </div>
+
+              <!-- 文字輸入區 -->
+              <div class="p-4">
+                <textarea
+                  id="textarea-${para.id}"
+                  rows="9"
+                  placeholder="${para.placeholder}"
+                  class="w-full p-3.5 rounded-2xl border-2 border-slate-200 focus:border-blue-500 focus:outline-none text-base sm:text-lg leading-relaxed text-slate-800 font-medium resize-y bg-slate-50/40 focus:bg-white transition-colors"
+                >${currentText}</textarea>
+                <div class="mt-2 flex items-center justify-between text-xs text-slate-500">
+                  <span>💡 請直接接在開頭核心句後面往下寫，寫完記得加上標點符號喔！</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 段落完成電腦自動檢核表 -->
+            <div id="checklist-box-${para.id}" class="bg-white rounded-3xl border-2 ${isAllChecked ? 'border-emerald-400 shadow-emerald-100' : 'border-amber-300'} p-4 shadow-md space-y-3 transition-colors">
+              ${checklistBoxHTML}
+            </div>
+          </div>
+        </div>
+      `;
+
+      // 綁定輸入事件監聽器
+      const textarea = document.getElementById(`textarea-${para.id}`);
+      if (textarea) {
+        textarea.addEventListener('input', (e) => {
+          appState.texts[para.id] = e.target.value;
+          updateWordCountUI(para.id);
+          updateChecklistUI(para.id);
+          renderTabs();
+          saveState();
+        });
+      }
+    }
+
+    // 若學生不小心刪掉開頭散列核心句，可一鍵補回段首
+    function restoreCoreSentence(paraId) {
+      const para = WRITING_DATA.find(item => item.id === paraId);
+      if (!para) return;
+      const current = (appState.texts[paraId] || '').trimStart();
+      if (current.startsWith(para.coreSentence)) {
+        showToast('你的段落開頭已經有核心句囉！', 'info');
+        return;
+      }
+      const updated = '　　' + para.coreSentence + current;
+      appState.texts[paraId] = updated;
+      const textarea = document.getElementById(`textarea-${paraId}`);
+      if (textarea) {
+        textarea.value = updated;
+        textarea.focus();
+      }
+      updateWordCountUI(paraId);
+      updateChecklistUI(paraId);
+      renderTabs();
+      saveState();
+      showToast('已幫你把核心句補回段落開頭囉！');
+    }
+
+    // 渲染第五頁：一鍵合併全文與匯出預覽
+    function renderPreviewWorkspace(container) {
+      const fullParagraphs = ['p1', 'p2', 'p3', 'p4'].map(id => {
+        let txt = (appState.texts[id] || '').trim();
+        // 自動幫沒有開頭空兩格的段落補上全形空格以符合正式作文格式
+        if (txt && !txt.startsWith('　　')) {
+          txt = '　　' + txt;
+        }
+        return txt;
+      });
+
+      const nonEmptyParagraphs = fullParagraphs.filter(t => t.length > 0);
+      const totalChars = ['p1', 'p2', 'p3', 'p4'].reduce((acc, id) => acc + countValidChars(appState.texts[id]), 0);
+
+      // 檢核總覽
+      let summaryCardsHTML = '';
+      WRITING_DATA.forEach(p => {
+        const txt = appState.texts[p.id] || '';
+        const count = countValidChars(txt);
+        const passed = p.checklist.filter(c => c.checkFn(txt)).length;
+        const allOk = passed === p.checklist.length;
+        summaryCardsHTML += `
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 flex items-center justify-between">
+            <div>
+              <div class="text-xs font-black text-slate-500">${p.badge}：${p.title}</div>
+              <div class="text-sm font-black text-slate-800 mt-0.5">
+                ${count} 字
+                <span class="text-xs font-bold ml-1 ${allOk ? 'text-emerald-600' : 'text-amber-600'}">
+                  (${allOk ? '✅ 檢核全過' : `檢核 ${passed}/${p.checklist.length}`})
+                </span>
+              </div>
+            </div>
+            <button onclick="switchTab('${p.id}')" class="text-xs font-bold bg-white hover:bg-blue-50 text-blue-600 border border-blue-200 px-3 py-1.5 rounded-xl">
+              ✏️ 修改
+            </button>
+          </div>
+        `;
+      });
+
+      container.innerHTML = `
+        <div class="max-w-4xl mx-auto space-y-6">
+          <!-- 統計與匯出操作列 -->
+          <div class="bg-white rounded-3xl border-2 border-amber-300 p-5 shadow-md space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+              <div>
+                <h2 class="text-2xl font-black text-slate-800 flex items-center gap-2">
+                  <span>🎊</span> 你的《魅力三重》作文已經合併完成！
+                </h2>
+                <p class="text-sm text-slate-600 mt-1">
+                  全篇總字數：<strong class="text-blue-600 text-base">${totalChars}</strong> 字（建議全篇約 420 字以上）
+                </p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button
+                  onclick="copyFullEssay()"
+                  class="word-chip bg-blue-600 hover:bg-blue-700 text-white font-black px-4 py-2.5 rounded-xl shadow-sm flex items-center gap-1.5 text-sm"
+                >
+                  <span>📋</span> 一鍵複製全文
+                </button>
+                <button
+                  onclick="downloadTxtFile()"
+                  class="word-chip bg-emerald-600 hover:bg-emerald-700 text-white font-black px-4 py-2.5 rounded-xl shadow-sm flex items-center gap-1.5 text-sm"
+                >
+                  <span>📥</span> 下載作文文字檔 (.txt)
+                </button>
+              </div>
+            </div>
+
+            <!-- 各段字數與檢核快速檢查 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2.5">
+              ${summaryCardsHTML}
+            </div>
+          </div>
+
+          <!-- 正式稿紙預覽框 -->
+          <div class="bg-white rounded-3xl border-2 border-slate-300 p-6 sm:p-10 shadow-lg relative">
+            <div class="text-center border-b-2 border-slate-200 pb-4 mb-6">
+              <h3 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-widest">請到我的家鄉來</h3>
+            </div>
+
+            <div id="merged-essay-display" class="space-y-4 text-lg sm:text-xl leading-loose text-slate-800 font-medium min-h-[260px]">
+              ${
+                nonEmptyParagraphs.length > 0
+                  ? nonEmptyParagraphs.map(p => `<p class="tracking-wide">${escapeHtml(p)}</p>`).join('')
+                  : `<div class="text-center text-slate-400 py-16">
+                      <p class="text-4xl mb-3">📝</p>
+                      <p class="font-bold">你還沒有開始寫作喔！請點選上方的「第 1 段」開始創作吧！</p>
+                    </div>`
+              }
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function copyParagraph(paraId) {
+      copyToClipboard(appState.texts[paraId], '已複製本段內容！');
+    }
+
+    function getFormattedFullText() {
+      const header = `題目：請到我的家鄉來\n====================================\n\n`;
+      const body = ['p1', 'p2', 'p3', 'p4']
+        .map(id => {
+          let txt = (appState.texts[id] || '').trim();
+          if (txt && !txt.startsWith('　　')) txt = '　　' + txt;
+          return txt;
+        })
+        .filter(Boolean)
+        .join('\n\n');
+      return header + body;
+    }
+
+    function copyFullEssay() {
+      const bodyOnly = ['p1', 'p2', 'p3', 'p4']
+        .map(id => {
+          let txt = (appState.texts[id] || '').trim();
+          if (txt && !txt.startsWith('　　')) txt = '　　' + txt;
+          return txt;
+        })
+        .filter(Boolean)
+        .join('\n');
+
+      if (!bodyOnly) {
+        showToast('目前文章還是空的喔！先寫幾段再複製吧！', 'warn');
+        return;
+      }
+      copyToClipboard(bodyOnly, '已複製整篇作文（已自動加上段首空兩格）！');
+    }
+
+    function downloadTxtFile() {
+      const fullText = getFormattedFullText();
+      if (!['p1', 'p2', 'p3', 'p4'].some(id => (appState.texts[id] || '').trim())) {
+        showToast('目前文章還是空的喔！先寫幾段再下載吧！', 'warn');
+        return;
+      }
+      const blob = new Blob([fullText], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const fileName = `請到我的家鄉來_魅力三重作文.txt`;
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`已成功下載「${fileName}」！`);
+    }
+
+    // ==========================================
+    // 5. 自訂清除確認視窗（清除後仍保留各段開頭散列核心句）
+    // ==========================================
+    function confirmResetAll() {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('modal-confirm-btn').onclick = () => {
+        appState.texts = getDefaultTexts();
+        saveState();
+        closeModal();
+        renderTabs();
+        renderWorkspace();
+        showToast('已清除接寫內容並還原各段開頭句，可以重新開始囉！', 'info');
+      };
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // ==========================================
+    // 6. 初始化應用程式
+    // ==========================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderTabs();
+      renderWorkspace();
+    });
+  </script>
+</body>
+</html>
